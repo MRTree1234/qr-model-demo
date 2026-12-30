@@ -9,8 +9,9 @@
 </head>
 <body>
 <header><div class="wrap top"><a class="brand" href="#"><svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#143d34"/><path fill="#d7f989" fill-rule="evenodd" d="M7 7h9v9H7zM10 10v3h3v-3zM20 7h9v9h-9zM23 10v3h3v-3zM7 20h9v9H7zM10 23v3h3v-3zM20 20h4v4h-4zM25 25h4v4h-4zM26 20h3v3h-3zM20 26h3v3h-3z"/></svg>码上推理</a>
-<nav><a href="#" id="lib">单码模型</a><a href="#plus" id="pro">预训练模型</a></nav><a href="check.html" class="check">运行自检</a></div></header>
-<main id="main" class="wrap"><p>正在读取模型目录…</p></main>
+<nav><a href="#" id="lib">全部模型</a><a href="#plus" id="pro">预训练模型</a></nav><a href="check.html" class="check">运行自检</a></div></header>
+<aside class="wrap" id="offline"><span role="status">首次联网准备离线资源，请保持页面打开…</span><button hidden>保存全部模型 · 约 70 MB</button><small>离线时请用同一浏览器扫码打开，或从相册读码。清除缓存后需重新准备。</small></aside>
+<script type="module" src="offline.mjs"></script><main id="main" class="wrap"><p>正在读取模型目录…</p></main>
 <footer class="wrap">本地推理实验 · 输入保留在浏览器中 <a class="link" href="sources.html">模型与数据来源</a><a class="link" href="QR50.zip" download>下载全部二维码</a></footer>
 <dialog id="qr"><button id="close" aria-label="关闭">×</button><h2 id="qtitle"></h2><img id="qimage" alt="扫码打开推理页"><p id="qhint"></p><a id="download" class="action" download>保存二维码</a></dialog>
 <script src="runtime/jsQR.js"></script>

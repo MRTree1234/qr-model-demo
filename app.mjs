@@ -1,14 +1,10 @@
+import {controls} from './inputs.mjs'
 import {catalog,plus,decode,num,loadCode,kind,loadSample,compute} from './engine.mjs'
 import {wav} from './audio.mjs'
 import {scan,scanTask} from './scan.mjs'
 const $=q=>document.querySelector(q),main=$('#main'),base=(await(await fetch('config.json')).json()).base
 const groups=['声音','视觉识别','图像处理','文本','结构化数据','时序信号']
-const paths=['M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6','M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0','M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M15 8h1','M3 4h18v13H9l-5 4V4m4 5h9M8 13h5','M3 4h18v16H3zM3 10h18M3 15h18M10 4v16','M3 19h18M3 5v14M6 14l4-5 4 3 6-8']
 let filter='全部',query='',routeIndex=0,audioURL=[]
-function icon(g){
- const j=Math.max(0,groups.indexOf(g))
- return '<span class="icon c'+j+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[j]+'"/></svg></span>'
-}
 const qrIcon='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M1 1h6v6H1zM3 3v2h2V3zM9 1h6v6H9zM11 3v2h2V3zM1 9h6v6H1zM3 11v2h2v-2zM9 9h3v3H9zM12 12h3v3h-3zM13 9h2v2h-2zM9 13h2v2H9z"/></svg>'
 function qr(t){
  const url='codes/'+(t?num(t.id)+(t.plus?'-plus':''):'start')+'.png'
@@ -30,19 +26,20 @@ function qr(t){
  $('#qr').showModal()
 }
 $('#close').onclick=()=>$('#qr').close()
+const summaries='朗读输入的英文数字|放大图片并恢复亮度细节|手写一个数字，识别 0–9|框出图片中的手写数字|分辨十类服饰轮廓|减轻照片中的颗粒噪声|改善轻微模糊的细节|减轻压缩造成的块状痕迹|从拜耳采样重建彩色图像|估计缺失像素的亮度|提取图像轮廓|判断字符是否倒置|分离数字笔迹与背景|判断小图块是否包含人脸|判断图像是否清晰|估算灰度噪声强度|听辨英语数字 0–9|判断录音中是否有人声|抑制语音背景噪声|识别单个音符的音高|分辨不同波形|根据一段文字判断语种|判断英文评价的倾向|识别英文垃圾短信|给英文新闻划分主题|判断英文消息的意图|辨别评论涉及的行业'.split('|')
 function card(t){
  const div=document.createElement('article');div.className='card'
  const url=t.plus?'#plus-'+t.id:'#task-'+t.id
- div.innerHTML='<div class="row"><span class="category">'+icon(t.group)+t.group+'</span><span class="mono">'+(t.plus?t.size:'№ '+num(t.id))+'</span></div><h3><a href="'+url+'">'+t.title+'</a></h3><div class="stat">'+(t.plus?t.source:'<strong>'+t.value+t.unit+'</strong> '+(t.id===4?'窗口准确率':t.metric)+' · '+t.bytes+' B')+'</div><div class="row"><a class="link" href="'+url+'">打开模型</a><button class="tiny">'+qrIcon+' 二维码</button></div>'
+ const desc=t.plus?['输入英文短句，合成语音','放大图片至三倍尺寸','拍照辨认千类物体','在照片上标出物体位置'][t.id-1]:summaries[t.id-1]||('输入 '+t.dims[0]+' 项'+('花萼与花瓣尺寸|葡萄酒化学指标|麦粒形状特征|玻璃成分与折射率|车型与价格参数|纸币纹理统计量|卫星影像波段值|车辆轮廓特征|声呐频带能量|望远镜成像参数|葡萄酒理化指标|室内环境读数|建筑结构参数|混凝土配比与龄期|天气与时间参数|空气传感器读数|手机动作特征|手部横坐标均值|每小时用电均值|工艺测量值|轮廓距离均值|红外光谱读数|每小时人流量'.split('|')[t.id-28]))
+ const name=num(t.id)+(t.plus?'-plus':'')
+ div.innerHTML='<div class="row"><span class="category">'+(t.plus?'预训练':t.group)+'</span><span class="mono">'+(t.plus?t.size:'V40 · '+t.bytes+' B')+'</span></div><button class="code" aria-label="放大 '+t.title+' 二维码"><img loading="lazy" src="codes/'+name+'.png" alt="'+t.title+'"></button><h3><a href="'+url+'">'+t.title+'</a></h3><p>'+desc+'</p><div class="row"><a class="link" href="'+url+'">直接试用</a><a download href="codes/'+name+'.png">保存码</a></div>'
  div.querySelector('button').onclick=()=>qr(t)
  return div
 }
 function home(pro){
- const title=pro?'预训练模型':'一张码，一个小模型'
- main.innerHTML='<section class="hero"><div><div class="eyebrow">EDGE AI &nbsp; / &nbsp; '+(pro?'ONNX RUNTIME WEB':'QR MODEL LAB')+'</div><h1>'+title+'</h1><p>'+(pro?'扫码打开推理页，按需加载 ONNX 权重和约 11 MB 的运行库。也可以在页面选择已还原的本地模型文件。':'扫描任务码，浏览器直接从网址片段读出量化权重。在下方选模型也能试用，目录会从当前站点加载同一份权重。')+'</p><div class="summary"><span>'+(pro?'4 个预训练模型':'50 个实验模型')+'</span><span>'+(pro?'WASM 单线程':'版本 40 · INT4 / INT8')+'</span><span>输入不上传</span></div></div><button class="start"><img alt="模型库入口" src="codes/start.png">手机打开模型库</button></section><div class="bar"><div class="tabs"></div></div><section class="grid"></section><p class="note">'+(pro?'参考指标来自原始模型文档。页面没有复现完整的 ImageNet 或 COCO 基准。':'指标来自各自留出集，适用范围和测试规模见详情。分类看准确率及宏 F1，PSNR 越高越好，RMSE 越低越好。仅在本项目的两种量化配置间选优。')+'</p>'
- $('.start').onclick=()=>qr(null)
- if(!pro){
-  $('.hero .summary').insertAdjacentHTML('afterend','<button id="importQR">从相册读取任务码</button><input id="fromQR" type="file" hidden accept="image/*"><p id="scanError" role="status"></p>')
+ main.innerHTML='<div class="shelf"><h2>'+(pro?'预训练模型':'扫码试模型')+'</h2><span>点二维码放大，点标题直接运行</span><button id="importQR">相册读码</button><input id="fromQR" type="file" hidden accept="image/*"><button id="share">分享目录</button></div><p id="scanError" role="status"></p><div class="bar"><div class="tabs"></div></div><section class="grid"></section>'
+ $('#share').onclick=()=>qr(null)
+ {
   $('#importQR').onclick=()=>$('#fromQR').click()
   $('#fromQR').onchange=async e=>{
    const f=e.target.files[0],hint=$('#scanError')
@@ -54,15 +51,15 @@ function home(pro){
   }
  }
  const grid=$('.grid'),tabs=$('.tabs')
- if(pro){tabs.innerHTML='<h2>按需加载</h2>';grid.append(...plus.map(card));return}
+ if(pro){tabs.innerHTML='<h2>预训练入口码 · 首次使用需下载权重</h2>';grid.append(...plus.map(card));return}
  function show(){
-  const matches=catalog.filter(t=>(filter==='全部'||filter===t.group)&&[t.title,t.kind,t.group,t.source,num(t.id)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const matches=[catalog[2],plus[2],plus[3],plus[0],...catalog.filter(x=>x.id!==3),plus[1]].filter(t=>(filter==='全部'||filter===t.group||(filter==='视觉识别'&&t.group==='视觉'))&&[t.title,t.kind,t.group,t.source,num(t.id)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   grid.replaceChildren(...matches.map(card))
   if(!matches.length)grid.innerHTML='<p class="empty">没有匹配的任务，试试其他关键词。</p>'
   for(const b of tabs.children)b.classList.toggle('on',b.dataset.g===filter)
  }
  for(const g of ['全部',...groups]){
-  const b=document.createElement('button');b.dataset.g=g;b.textContent=g+(g==='全部'?' 50':'')
+  const b=document.createElement('button');b.dataset.g=g;b.textContent=g+(g==='全部'?' 54':'')
   b.onclick=()=>{filter=g;show()};tabs.append(b)
  }
  $('.bar').insertAdjacentHTML('beforeend','<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" aria-label="搜索模型" placeholder="搜索任务或数据集"></label>')
@@ -105,7 +102,7 @@ function info(t){
 async function detail(model,fromCode,index){
  const t=model.task,type=kind(t),media=type==='audio'||type==='image'
  const mode=t.plus?'入口码 · 另载 ONNX 权重':fromCode?'权重已从二维码解出 · CRC 通过':'目录加载 · CRC 通过'
- main.innerHTML='<a class="back" href="'+(t.plus?'#plus':'#')+'">返回模型库</a><div class="row title"><div><span class="badge">'+mode+'</span><h1>'+t.title+'</h1><p>'+t.note+'</p></div><button class="action" id="getqr">'+qrIcon+' 查看二维码</button></div><div class="work"><section class="panel"><div class="row"><h3>输入'+(type==='vector'?' · '+t.dims[0]+' 维':'')+'</h3><button class="minor" id="next">换个样例 ↻</button></div><div id="input"></div>'+(media?'<input class="inputFile" type="file" id="file" aria-label="选择输入文件" accept="'+type+'/*"><small>'+(type==='audio'?'音频只读取前 10 秒，转为 8 kHz 单声道。':'图片按模型所需尺寸缩放。')+'</small>':'')+(t.plus?'<details><summary>使用已还原的 '+t.kind+'.onnx 文件</summary><input id="local" class="inputFile" type="file" accept=".onnx"></details>':'')+'<button id="run" class="action">在此设备运行</button></section><section class="panel" aria-live="polite"><div class="row"><h3>推理结果</h3><small id="time"></small></div><div id="out"><div class="stage"><p>输入已就绪后，点击运行查看结果。</p></div></div></section></div><section class="info">'+info(t)+'</section><p class="note">'+(t.plus?'首次运行将下载模型和运行库，建议使用 Wi-Fi。请使用支持 WebAssembly SIMD 的现代浏览器。':'网页提供推理器、任务说明、预处理和样例。扫码进入时，模型数值参数取自网址中的片段。')+'</p>'
+ main.innerHTML='<a class="back" href="'+(t.plus?'#plus':'#')+'">返回模型库</a><div class="row title"><div><span class="badge">'+mode+'</span><h1>'+t.title+'</h1><p>'+t.note+'</p></div><button class="action" id="getqr">'+qrIcon+' 查看二维码</button></div><div class="work"><section class="panel"><div class="row"><h3>输入'+(type==='vector'?' · '+t.dims[0]+' 维':'')+'</h3><button class="minor" id="next">换个样例 ↻</button></div><div id="input"></div>'+(media?'<input class="inputFile" type="file" id="file" aria-label="选择输入文件" accept="'+type+'/*"><small>'+(type==='audio'?'音频只读取前 10 秒，转为 8 kHz 单声道。':'图片按模型所需尺寸缩放。')+'</small>':'')+(t.plus?'<details><summary>使用已还原的 '+t.kind+'.onnx 文件</summary><input id="local" class="inputFile" type="file" accept=".onnx"></details>':'')+'<button id="run" class="action">在此设备运行</button></section><section class="panel" aria-live="polite"><div class="row"><h3>推理结果</h3><small id="time"></small></div><div id="out"><div class="stage"><p>输入已就绪后，点击运行查看结果。</p></div></div></section></div><section class="info">'+info(t)+'</section><p class="note">'+(t.plus?'离线使用前请保存全部模型。请使用支持 WebAssembly SIMD 的现代浏览器。':'网页提供推理器、任务说明、预处理和样例。扫码进入时，模型数值参数取自网址中的片段。')+'</p>'
  $('#getqr').onclick=()=>qr(t)
  if(t.id<=4){
   const link=document.createElement('a')
@@ -129,7 +126,7 @@ async function detail(model,fromCode,index){
     area.append(type==='image'?input:audioTag(input,8000))
    }else{
     const v=document.createElement('textarea')
-    v.setAttribute('aria-label','输入内容');v.value=input;v.maxLength=10000
+    v.setAttribute('aria-label','输入内容');v.value=input;v.maxLength=10000;v.placeholder=type==='vector'?'输入 '+t.dims[0]+' 个数字，用空格或逗号分隔':'在此输入自己的文字'
     v.oninput=()=>{current=v.value;out.textContent='输入已修改，请重新运行。';time.textContent=''};area.append(v)
    }
    run.disabled=false
@@ -139,7 +136,7 @@ async function detail(model,fromCode,index){
  if(file)file.onchange=()=>{if(file.files[0])load(file.files[0])}
  run.onclick=async()=>{
   const start=performance.now()
-  run.disabled=next.disabled=true
+  run.disabled=next.disabled=true;$('.tools').inert=true;area.inert=true
   for(const el of [file,local,area.querySelector('textarea')])if(el)el.disabled=true
   time.textContent='';out.className='';out.textContent=t.plus?'正在载入模型并运行…':'正在计算…'
   try{
@@ -149,9 +146,16 @@ async function detail(model,fromCode,index){
    time.textContent=Math.round(performance.now()-start)+' ms · 含准备时间'
    showResult(out,result)
   }catch(e){error(e)}
-  finally{run.disabled=next.disabled=false;for(const el of [file,local,area.querySelector('textarea')])if(el)el.disabled=false}
+  finally{if(index!==routeIndex)return;$('.tools').inert=false;area.inert=false;run.disabled=next.disabled=false;for(const el of [file,local,area.querySelector('textarea')])if(el)el.disabled=false}
  }
- await next.onclick()
+ const custom=controls(t,type,area,file,load,value=>{
+  ++seq;current=value;run.disabled=!value;time.textContent='';out.className=''
+  out.textContent=value?'已读取笔迹，请点击运行。':'请先在画板上书写。'
+ },()=>index===routeIndex,error)
+ if(!custom){
+  if(type==='text'){await load('');run.disabled=true;const v=area.querySelector('textarea');if(v)v.addEventListener('input',()=>{run.disabled=!v.value.trim()})}
+  else await next.onclick()
+ }
 }
 async function route(){
  const hash=location.hash.slice(1),idx=++routeIndex,pro=hash.startsWith('plus')

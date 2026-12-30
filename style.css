@@ -4,3 +4,18 @@
 @media(max-width:550px){.top{gap:13px}.brand svg{width:28px}.check{display:none}.top nav{margin-left:auto}.hero{display:block;padding:22px}.hero .summary{font-size:12px;gap:10px;margin:16px 0}.start{padding:8px 13px;background:var(--lime);font-size:13px}.start img{display:none}.hero:after{display:none}.grid{grid-template-columns:1fr}.card{padding:16px 18px}.card h3{margin-top:10px}.card .stat{margin-bottom:10px}.bar{margin-top:20px}.info{padding:16px}.info strong{font-size:14px}footer{display:block}footer span{display:block}.stage{min-height:96px}.title{margin-bottom:15px}.title .action{padding:7px 12px;font-size:14px}.back{margin:0 0 13px}.tabs{gap:4px}.tabs button{font-size:13px}.note{font-size:12px}}
 #importQR,#readQR{margin-top:13px;padding:7px 14px;border-radius:10px;font-size:14px;font-weight:600}#importQR{background:#d7fa91;color:#123d34;position:relative;z-index:1}#scanError:empty{display:none}.title .link{display:inline-block;margin-top:8px} @media(max-width:550px){#importQR{margin:0 0 9px;padding:6px 10px;font-size:13px}.hero .start{display:block;background:transparent;padding:4px 0;color:#d7fa91}}
 body{font-size:16px}.category,.tiny,.minor,.badge,.card .stat,.note{font-size:14px}footer{flex-wrap:wrap}footer a{margin:0 4px}button:focus-visible,a:focus-visible{outline:3px solid #52a785;outline-offset:3px} @media(max-width:550px){footer a{display:block;margin:8px 0}}
+#offline,.shelf,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#offline{font-size:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+#offline span{font-weight:600;color:var(--green)}
+#offline button,.tools button,.shelf button{background:#e2eee7;color:var(--ink);font-size:14px;border-radius:9px;padding:7px 12px;font-weight:600}
+#offline button{background:var(--lime)}
+.shelf span{margin-right:auto;color:var(--muted);font-size:14px}
+.shelf #importQR{margin:0;background:var(--ink);color:white;padding:7px 12px;border-radius:9px}
+main.wrap{padding-top:18px}.bar{margin:15px 0}.tools{margin:14px 0}
+.pad{display:block;width:100%;max-width:410px;margin:auto;border-radius:12px;touch-action:none;cursor:crosshair}
+.grid .card{padding:14px 16px;text-align:center}.card .row:last-child{margin-top:auto;padding-top:12px;font-size:14px;color:var(--green)}
+.grid .card h3{margin:0 0 4px;font-size:17px}.card p{font-size:14px;margin-bottom:10px}
+.code{display:block;width:100%;margin:6px auto;cursor:zoom-in}
+.code img{display:block;width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.grid .card .category{font-size:13px}
+@media(max-width:550px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid .card{padding:10px 8px}.grid .card h3{font-size:15px}.card .mono{font-size:10px;letter-spacing:0}.card p,.grid .card .category{font-size:12px}.shelf span{display:none}.shelf h2{font-size:18px;margin-right:auto}.shelf button,.shelf #importQR{font-size:13px;padding:6px 8px}.tools{gap:5px}.tools button{padding:7px 9px}.tabs{max-width:100%}.card .row{gap:3px}}
