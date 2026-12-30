@@ -1,0 +1,17 @@
+{
+  "classify.onnx": "ae1fec985eeeb3bbd0e46e156cffaa3dc30d294be7b2ac51445f2633fc1ccaa1",
+  "detect.onnx": "c6628037889433a3b461045ec4b6eb8b7d97818a4c5923ce5f6b1ae39fd7d94f",
+  "dog.jpg": "f3f87bb8ab3c26c7ecfd3ac60421d7f32b0503d1d6c5baf8bac42ed93d86351a",
+  "jsQR-LICENSE.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+  "jsQR.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+  "labels.json": "8dff0ce15d77876b50828149eed8aeb90eb4714b50662e4eaa2b8312f5ed77f8",
+  "ort-license.txt": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+  "ort-wasm-simd-threaded.mjs": "745eb7c0ce6f18a6aa521971b2877babc7ffb27eecb58ab3bc6e5ef4692672e8",
+  "ort-wasm-simd-threaded.wasm": "207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea",
+  "ort.wasm.min.js": "e66568724f8848e57cc2a56e4bea3a5b86ce3ff81b2da11eac8ed7ab02b27bd4",
+  "sr.onnx": "f90c2fa07582af20ac8045494cc0dc2b48d6c72f1107fdab1829e12cecb8b65e",
+  "torch-licenses.txt": "7e5dc9b5cf276166c4a0678d33e53b14e3d7ef47eee9356ab786c4ba45414efd",
+  "torchvision-license.txt": "6502f676851cfe25f8af75531dfb32375b7325b73c37e7b43741fa422893e71d",
+  "tts.onnx": "13cf610a20d9bec7d8948801ab073a65d85bf65b793927e3243f6fbf367cd0a5",
+  "vocab.json": "304f7e71c40d601f9b89d81904609512eebe96b2a941f0a251fc0c9f397bcc45"
+}

@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浏览器自检</title><style>body{max-width:860px;margin:6vh auto;padding:16px;background:#f6f7f2;font:16px/1.65 system-ui;color:#183f37}pre{white-space:pre-wrap;font:14px/1.8 monospace}a{color:#08745a}</style>
+<a href="./">返回模型库</a><h1>浏览器端推理自检</h1><p>逐张解码并运行首个内置样本。完整测试下载约 70 MB。验证数值、图片或音频输出，仅检查功能。四个 ONNX 模型另载权重。</p><b id="status">载入中</b><pre id="log"></pre>
+<script src="runtime/jsQR.js"></script>
+<script src="runtime/ort.wasm.min.js"></script>
+<script type="module">
+import {catalog,plus,decode,loadSample,compute} from './engine.mjs'
+import {scanTask} from './scan.mjs'
+let good=0,bad=0
+const log=document.querySelector('pre'),status=document.querySelector('b')
+for(const t of [...catalog,...plus]){
+ status.textContent='通过 '+good+' 项，失败 '+bad+' 项，正在运行 '+t.title
+ try{
+  const hash=await scanTask(t)
+  const model=t.plus?{task:t}:decode(hash,catalog)
+  if(model.task.id!==t.id||(t.plus&&hash!=='plus-'+t.id))throw Error('码与任务不一致')
+  const v=await loadSample(t,t.examples[0])
+  const start=performance.now(),r=await compute(model,v)
+  let msg
+  if(r.sound){
+   if(!r.sound.every(Number.isFinite)||!r.sound.some(x=>Math.abs(x)>.01))throw Error('无效音频')
+   msg=r.sound.length+' samples'
+  }else if(r.image){
+   const c=r.image.getContext('2d'),a=c.getImageData(0,0,r.image.width,r.image.height).data
+   if(!a.some((v,i)=>i%4===0&&v!==a[0]))throw Error('图像无变化')
+   if(t.kind==='detect'&&!r.count)throw Error('样例未检测到目标')
+   msg=r.detail
+  }else if(r.rank&&Number.isFinite(r.rank[0].score))msg=r.rank[0].name+' '+(100*r.rank[0].score).toFixed(1)+'%'
+  else if(r.value&&Number.isFinite(parseFloat(r.value)))msg=r.value
+  else throw Error('未返回有效结果')
+  log.textContent+='✓ '+t.title+' · '+msg+' ('+Math.round(performance.now()-start)+' ms)\n'
+  good++
+ }catch(e){bad++;log.textContent+='✗ '+t.title+' '+e.message+'\n';console.error(e)}
+}
+status.textContent='完成 · '+good+' / '+(good+bad)+' 通过，'+bad+' 失败'
+document.title=status.textContent
+</script></html>
