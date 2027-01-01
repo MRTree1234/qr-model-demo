@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我写了个 7，AI 猜成了几？</title>
+<style>
+body{background:#f4f4e9;color:#103c32;margin:0;font:18px/1.7 system-ui}main{max-width:740px;margin:auto;padding:6vw 5vw}header{display:flex;justify-content:space-between;font-weight:700;border-bottom:1px solid;padding-bottom:12px;font-size:15px}h1{line-height:1.2;font-size:clamp(32px,6vw,60px)}section{padding:28px;background:#103c32;color:white;border-radius:24px;text-align:center}canvas{width:min(100%,310px);display:block;margin:0 auto 22px}button,a{display:inline-block;background:#d1f87b;color:#103c32;text-decoration:none;font:bold 20px system-ui;padding:12px 24px;border:0;border-radius:16px;cursor:pointer;margin:4px}button[aria-pressed=true]{background:#ffaa73}output{display:block;margin-top:14px}aside{border-top:1px solid #99ab9e;margin:70px 0 10px;padding-top:28px;font-size:14px}aside a{font-size:17px;background:white}footer{font-size:14px;margin-top:36px}</style>
+<main><header><span>码上推理 / 实验笔记</span><span>01　手写数字</span></header>
+<h1>我写了个 7，AI 猜成了几？</h1>
+<p>这是一个只有 1,956 字节的小模型看到的数字。你觉得它会选哪个答案？</p>
+<section><canvas width="320" height="320" aria-label="8 乘 8 灰度格画出的数字 7"></canvas>
+<button>1</button><button>3</button><button>7</button>
+<output aria-live="polite">选一个数字，揭晓实验结果</output></section>
+<h2>为什么只有 64 个格子？</h2><p>为了把权重放进一张二维码，我把输入简化成 8 × 8 灰度格。每格只保留一个亮度值，笔画细节会丢失。模型在一万张 MNIST 测试图上的准确率是 93.86%，遇到自己画的字，仍然可能出错。</p>
+<h2>给 7 加一横，结果会变吗？</h2><p>先写一个普通的 7，记下模型的首选数字。再清空画板，写个带横线的 7。试着控制大小和位置，只改一笔。</p>
+<a href="https://mrtree1234.github.io/qr-model-demo/#task-3" rel="noreferrer">打开手写板 ↗</a>
+<footer>本页展示固定实验结果。手写板在独立演示页打开，首次加载需要联网。</footer>
+<aside hidden><strong>广告</strong><p>以下为付费推广链接，本站可能获得佣金。</p><a rel="sponsored nofollow noopener noreferrer" target="_blank"></a></aside></main>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d')
+const rows='00000000/00899980/00000480/00002920/00009600/00048100/00090000/00000000'.split('/')
+rows.forEach((row,y)=>[...row].forEach((v,x)=>{const c=Math.round(Number(v)*255/9);ctx.fillStyle=c?'rgb('+[c,c,c]+')':'#202d29';ctx.fillRect(x*40,y*40,37,37)}))
+const buttons=document.querySelectorAll('button')
+for(const b of buttons)b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('output').textContent=(b.textContent==='3'?'猜对了！':'它选了 3！')+' 模型给 3 的得分是 70.6%，给 7 的只有 5.0%。这是单次实验得分。'}
+// 仅填写获准投放的 HTTPS 推广链接和广告主名称
+const sponsor={name:'',url:''}
+if(sponsor.name.trim()&&sponsor.url.startsWith('https://')){
+ const ad=document.querySelector('aside'),link=ad.querySelector('a')
+ link.href=new URL(sponsor.url).href;link.textContent=sponsor.name;ad.hidden=false
+}
+</script></html>
